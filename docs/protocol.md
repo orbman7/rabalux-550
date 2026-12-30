@@ -68,10 +68,11 @@ TE: 400
 - **The address is ignored.** The lamp also obeyed the invented addresses `1234` and `A5C7`, so
   there is no pairing, and any remote of this type in reach can control it.
 - **A long press does nothing extra.** Holding *Dim -* on the original remote dims by one step only.
-- **A short press of On is enough**, although the lamp's instructions say "Long press for 2 seconds
-  to activate".
-- Presses of the original remote were 0.4 to 1.5 seconds long. The app sends for 0.5 seconds, about
-  ten frames, which works reliably.
+- **On may need a long press.** A short press usually works, but sometimes not after the lamp was
+  unused for a while. A longer one worked reliably, and the lamp's instructions say "Long press for
+  2 seconds to activate". Perhaps the lamp listens only now and then to save its batteries.
+- Presses of the original remote were 0.4 to 1.5 seconds long. The app sends On for 2.5 seconds and
+  the other buttons for 0.5 seconds, about ten frames.
 
 ## Possibly compatible lamps (unconfirmed)
 
@@ -89,4 +90,4 @@ remote, which this app cannot replace.
 
 - Do other 550 remotes use the same address?
 - Do other lamps with this remote ignore the address too?
-- What is the long press of On for? It might help to wake a lamp that runs on batteries.
+- After how long does the lamp need the long press of On?

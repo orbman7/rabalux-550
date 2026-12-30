@@ -19,6 +19,7 @@
 #define CONFIG_VERSION 1
 
 #define TX_MS       500 // One press, about ten complete frames
+#define TX_ON_MS    2500 // On has to wake a lamp that was not used for a while
 #define TX_PAUSE_MS 60 // Separates two quick taps
 
 typedef enum {
@@ -84,7 +85,8 @@ static void send_stop(void* context) {
     rabalux_remote_view_set_sending(app->remote, false);
 }
 
-// The lamp does one step per press, however long it is, so every press sends for a fixed time
+// The lamp does one step per press, however long it is, so every press sends for a fixed time.
+// Another press ends it early.
 static void remote_callback(void* context, uint8_t index) {
     RabaluxApp* app = context;
     if(app->sending) {
@@ -93,7 +95,8 @@ static void remote_callback(void* context, uint8_t index) {
     }
     app->sending = rabalux_radio_start(&app->radio, rabalux_button_code(index));
     if(app->sending) {
-        furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(TX_MS));
+        const uint32_t duration = (index == RABALUX_BUTTON_ON) ? TX_ON_MS : TX_MS;
+        furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(duration));
         notification_message(app->notifications, &sequence_blink_start_magenta);
         rabalux_remote_view_set_sending(app->remote, true);
     } else {

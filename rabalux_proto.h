@@ -14,6 +14,7 @@
 #define RABALUX_COLS         3
 #define RABALUX_ROWS         7
 #define RABALUX_BUTTON_COUNT (RABALUX_COLS * RABALUX_ROWS)
+#define RABALUX_BUTTON_ON    0 // Index of the On button
 
 // Full name of a button, index 0-20
 const char* rabalux_button_name(uint8_t index);
