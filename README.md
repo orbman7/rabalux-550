@@ -3,7 +3,7 @@
 [![Build](https://github.com/orbman7/rabalux-550/actions/workflows/build.yml/badge.svg)](https://github.com/orbman7/rabalux-550/actions/workflows/build.yml)
 
 An unofficial **Flipper Zero** app that replaces the **Rabalux 550** remote, which comes with
-lamps such as the Rabalux Jocker 76023. It uses the Flipper's internal radio (433.92 MHz) and
+the Rabalux Jocker 76023 lamp. It uses the Flipper's internal radio (433.92 MHz) and
 needs no extra hardware, pairing or setup.
 
 <img src="screenshots/ss0.png" width="128" alt="The remote">
