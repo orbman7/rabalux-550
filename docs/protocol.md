@@ -73,6 +73,18 @@ TE: 400
 - Presses of the original remote were 0.4 to 1.5 seconds long. The app sends for 0.5 seconds, about
   ten frames, which works reliably.
 
+## Possibly compatible lamps (unconfirmed)
+
+These lamps are sold with a remote that has the same 21 buttons in the same places. None of them was
+tested, and the same look does not mean the same signal: some are advertised with an **infrared**
+remote, which this app cannot replace.
+
+| Lamp | Remote, according to sellers |
+| --- | --- |
+| [Trade One 30825](https://tradeone.jp/infomovie_20240228_1/) 3D Hexagon RGB Mirror Light | not stated |
+| [Biogenik Infinity Mirror Light](https://www.ebgames.ca/shop/789946-biogenik-infinity-mirror-light-105107) | infrared |
+| [KF-LT0801A](https://ledlights.io/products/rgb-3d-hexagonal-mirror-tunnel-light-led-desktop-ambient-lamp-compute-game-music-rhythm-sync-pickup-lights-room-decoration-1), also sold as Kafullee | infrared, 38 kHz |
+
 ## Open questions
 
 - Do other 550 remotes use the same address?
