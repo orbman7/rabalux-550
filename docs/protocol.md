@@ -71,6 +71,9 @@ TE: 400
 - **On may need a long press.** A short press usually works, but sometimes not after the lamp was
   unused for a while. A longer one worked reliably, and the lamp's instructions say "Long press for
   2 seconds to activate". Perhaps the lamp listens only now and then to save its batteries.
+- **No hidden functions were found.** All 235 button codes that the remote does not use (`00` and
+  `16` to `FF`) were sent with the address `02B3`, once on a solid color and once in the rotating
+  rainbow mode. None of them had a visible effect.
 - Presses of the original remote were 0.4 to 1.5 seconds long. The app sends On for 2.5 seconds and
   the other buttons for 0.5 seconds, about ten frames.
 
