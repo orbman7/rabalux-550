@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the codes
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
+              -I. -o /tmp/test_proto rabalux_proto.c tests/test_proto.c
+          /tmp/test_proto
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release

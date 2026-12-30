@@ -1,0 +1,13 @@
+# TODO before submitting to the App Catalog: set commit_sha to the commit of the
+# release.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/orbman7/rabalux-550.git
+    commit_sha: "0000000000000000000000000000000000000000"
+short_description: Unofficial remote for Rabalux lamps with the 550 remote
+description: "@docs/description.md"
+changelog: "@docs/changelog.md"
+screenshots:
+  - screenshots/ss0.png
+  - screenshots/ss1.png

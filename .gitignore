@@ -1,0 +1,8 @@
+# ufbt / fbt build output
+build/
+dist/
+*.fap
+.ufbt/
+.vscode/
+
+.DS_Store
