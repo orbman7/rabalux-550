@@ -74,6 +74,40 @@ TE: 400
 - Presses of the original remote were 0.4 to 1.5 seconds long. The app sends On for 2.5 seconds and
   the other buttons for 0.5 seconds, about ten frames.
 
+## Modes
+
+*Mode +* steps through 19 modes and then starts again. *Mode -* goes the other way. The lamp's
+instructions do not name the modes, so these are only descriptions of what was seen:
+
+| Mode | Look |
+| --- | --- |
+| 1 | Red |
+| 2 | Green |
+| 3 | Dark blue |
+| 4 | Orange |
+| 5 | Light green |
+| 6 | Blue |
+| 7 | White |
+| 8 | Yellow |
+| 9 | Light blue |
+| 10 | Pink |
+| 11 | Purple |
+| 12 | Full rainbow, rotating |
+| 13 | 4 to 5 stroboscopic lines, rotating, in two colors that slowly change |
+| 14 | Two rainbows with a dark stripe, rotating |
+| 15 | Fast stroboscopic striped star, slowly rotating |
+| 16 | One color, slowly blending into other random colors |
+| 17 | One color, switching to other colors without blending |
+| 18 | One color, replaced by the next one line by line, clockwise |
+| 19 | White lines, a random mix of rotating, still and blinking |
+
+- **The solid colors follow the button codes**: Red `0D` to Light blue `15`, then Pink `0A` and
+  Purple `0C`.
+- **From Auto or a color button**, *Mode +* starts at mode 1 and *Mode -* at mode 19. Once one of
+  them was used, both continue from the current mode.
+- **Auto** starts with the rotating rainbow and then changes modes at irregular intervals. Moving
+  modes usually stay longer than solid colors, which last only a few seconds.
+
 ## Possibly compatible lamps (unconfirmed)
 
 These lamps are sold with a remote that has the same 21 buttons in the same places. None of them was
