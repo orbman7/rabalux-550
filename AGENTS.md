@@ -15,6 +15,8 @@ user asks.
 - No settings. The address is always `02B3`, because the lamp ignores it.
 - One press of OK sends once, for a fixed time. On sends longer, to wake a resting lamp. Holding OK
   does nothing more, as on the original remote.
+- Mode, brightness and speed are only estimated, so they always have a question mark and are hidden
+  while unknown. What is sent never depends on them.
 - Small, clear and readable code that uses little memory. Prefer the simplest solution.
 
 ## Working with the user
@@ -31,18 +33,19 @@ user asks.
 
 - `rabalux_proto.*`: button names, codes and pulses. It must compile on a PC; its test is in
   `tests/`.
+- `rabalux_state.*`: the estimated state of the lamp. Also compiles on a PC and has a test.
 - `rabalux_radio.*`: sending. `radio_tx_callback()` runs in an interrupt: no waiting, logging or
   memory allocation there.
 - `rabalux_remote_view.*`: the screen with the buttons. Change its model only through
   `with_view_model()`, because drawing runs in another thread.
-- `rabalux_app.c`: menu, saved selection and how long to send.
+- `rabalux_app.c`: menu, saved selection and estimate, and how long to send.
 
 Every `send_stop()` must leave the radio asleep, also when the app closes while sending.
 
 ## Check a change
 
 1. `ufbt format`, then `ufbt lint`.
-2. The test from the [README](README.md#build-and-test), with `-fsanitize=address,undefined` as in
+2. Both tests from the [README](README.md#build-and-test), with `-fsanitize=address,undefined` as in
    `.github/workflows/build.yml`.
 3. `ufbt` must build without warnings, with the official SDK (release channel).
 4. If a Flipper is connected, `ufbt launch`, then look at the changed screens. Ask first if another
@@ -59,6 +62,6 @@ Every `send_stop()` must leave the radio asleep, also when the app closes while 
 
 ## Release, only when asked
 
-Set `fap_version` in `application.fam` and add the version to the changelog. Once the GitHub build
-has passed, publish a release with the tag `vX.Y` and the `.fap` built with the official SDK, named
-like `rabalux-550-2.1-official-api88.2.fap`.
+Set `fap_version` in `application.fam` and turn *Unreleased* in the changelog into the version. Once
+the GitHub build has passed, publish a release with the tag `vX.Y` and the `.fap` built with the
+official SDK, named like `rabalux-550-2.1-official-api88.2.fap`.

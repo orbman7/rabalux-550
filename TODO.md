@@ -19,14 +19,19 @@ the screen.
 | Signals | Look |
 | --- | --- |
 | 1 | 11 solid colors, off, or Auto (starts with the rotating rainbow, then changes by itself) |
-| 2 | White blinking lines (mode 19): a color, then *Mode -* |
+| 2 | White blinking lines (mode 19): Red, then *Mode -* |
 | up to about 12 | The other [modes](docs/protocol.md#modes), step by step |
 
 ### Limits
 
 - The lamp never answers, so the app cannot know whether a signal arrived. Repeat the color now and
   then, but not more often than every few minutes.
-- Brightness only goes up or down by a step; it cannot be set to a level.
+- The state of the lamp is never certain: signals get lost and other remotes can change it. So send
+  what the lamp should show (a color), not a change from the supposed state.
+- The lamp remembers its last mode, so *On* shows an old state. Send the color after it. It also
+  remembers speed and brightness, which the app cannot read.
+- Brightness (5 levels) and speed (6) only go up or down by a step, but stop at the ends.
+  To set a level, go to the lowest one first and count from there. That takes several signals.
 - The lamp runs for 8 to 10 hours on batteries, according to its instructions. Short signals suit it
   better than a light that is always on.
 - All lamps of this type in reach react.

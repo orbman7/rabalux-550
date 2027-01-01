@@ -1,3 +1,7 @@
+v2.2:
+
+- Shows the estimated mode, brightness or speed next to the name of the button.
+
 v2.1:
 
 - On sends for 2.5 seconds, to turn on a lamp that was not used for a while.

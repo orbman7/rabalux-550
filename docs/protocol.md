@@ -71,6 +71,11 @@ TE: 400
 - **On may need a long press.** A short press usually works, but sometimes not after the lamp was
   unused for a while. A longer one worked reliably, and the lamp's instructions say "Long press for
   2 seconds to activate". Perhaps the lamp listens only now and then to save its batteries.
+- **The lamp remembers its state.** When turned on, it seems to continue in the last mode, with the
+  same speed and brightness. *Mode +* then continues from that mode.
+- **There are 5 levels of brightness and 6 of speed.** Both stop at the lowest and the highest level,
+  and stay the same when the mode changes. The speed was counted by eye, and changes near both ends
+  are hard to see.
 - **No hidden functions were found.** All 235 button codes that the remote does not use (`00` and
   `16` to `FF`) were sent with the address `02B3`, once on a solid color and once in the rotating
   rainbow mode. None of them had a visible effect.
@@ -106,8 +111,8 @@ instructions do not name the modes, so these are only descriptions of what was s
 
 - **The solid colors follow the button codes**: Red `0D` to Light blue `15`, then Pink `0A` and
   Purple `0C`.
-- **From Auto or a color button**, *Mode +* starts at mode 1 and *Mode -* at mode 19. Once one of
-  them was used, both continue from the current mode.
+- **A color button selects the mode with that color**, so *Mode +* and *Mode -* continue from there.
+- **From Auto**, *Mode +* starts at mode 1 and *Mode -* at mode 19.
 - **Auto** starts with the rotating rainbow and then changes modes at irregular intervals. Moving
   modes usually stay longer than solid colors, which last only a few seconds.
 

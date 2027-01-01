@@ -18,6 +18,11 @@ jobs:
           gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
               -I. -o /tmp/test_proto rabalux_proto.c tests/test_proto.c
           /tmp/test_proto
+      - name: Test the estimate
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
+              -I. -o /tmp/test_state rabalux_proto.c rabalux_state.c tests/test_state.c
+          /tmp/test_state
 
   build:
     runs-on: ubuntu-latest

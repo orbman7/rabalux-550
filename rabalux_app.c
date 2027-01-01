@@ -2,6 +2,7 @@
 #include "rabalux_proto.h"
 #include "rabalux_radio.h"
 #include "rabalux_remote_view.h"
+#include "rabalux_state.h"
 
 #include <furi.h>
 #include <gui/gui.h>
@@ -36,16 +37,21 @@ typedef struct {
     Submenu* menu;
     Widget* about;
 
+    RabaluxState state;
     RabaluxRadio radio;
     FuriEventLoopTimer* send_timer; // Ends the sending, runs in the app thread
     bool sending;
 } RabaluxApp;
 
-// ---- Settings: only the last selected button ----
+// ---- Saved: the last selected button and the estimated state of the lamp ----
 
-static uint8_t config_load(void) {
+#define STATE_VALUES 6
+
+static uint8_t config_load(RabaluxState* state) {
     uint32_t version = 0;
     uint32_t selected = 0;
+    uint32_t values[STATE_VALUES];
+    rabalux_state_reset(state);
     FuriString* type = furi_string_alloc();
     FlipperFormat* file = flipper_format_file_alloc(furi_record_open(RECORD_STORAGE));
     if(!flipper_format_file_open_existing(file, CONFIG_PATH) ||
@@ -54,6 +60,15 @@ static uint8_t config_load(void) {
        !flipper_format_read_uint32(file, "Selected", &selected, 1) ||
        selected >= RABALUX_BUTTON_COUNT) {
         selected = 0;
+    } else if(flipper_format_read_uint32(file, "State", values, STATE_VALUES)) {
+        // Missing in files of version 2.1 and older
+        const RabaluxState saved = {
+            .brightness = {values[0], values[1]},
+            .speed = {values[2], values[3]},
+            .mode = values[4],
+            .off = values[5],
+        };
+        if(rabalux_state_is_valid(&saved)) *state = saved;
     }
     flipper_format_free(file);
     furi_record_close(RECORD_STORAGE);
@@ -61,12 +76,21 @@ static uint8_t config_load(void) {
     return selected;
 }
 
-static void config_save(uint8_t index) {
+static void config_save(uint8_t index, const RabaluxState* state) {
     const uint32_t selected = index;
+    const uint32_t values[STATE_VALUES] = {
+        state->brightness.min,
+        state->brightness.max,
+        state->speed.min,
+        state->speed.max,
+        state->mode,
+        state->off,
+    };
     FlipperFormat* file = flipper_format_file_alloc(furi_record_open(RECORD_STORAGE));
     if(!flipper_format_file_open_always(file, CONFIG_PATH) ||
        !flipper_format_write_header_cstr(file, CONFIG_TYPE, CONFIG_VERSION) ||
-       !flipper_format_write_uint32(file, "Selected", &selected, 1)) {
+       !flipper_format_write_uint32(file, "Selected", &selected, 1) ||
+       !flipper_format_write_uint32(file, "State", values, STATE_VALUES)) {
         FURI_LOG_E(TAG, "Failed to save settings");
     }
     flipper_format_free(file);
@@ -98,6 +122,8 @@ static void remote_callback(void* context, uint8_t index) {
         const uint32_t duration = (index == RABALUX_BUTTON_ON) ? TX_ON_MS : TX_MS;
         furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(duration));
         notification_message(app->notifications, &sequence_blink_start_magenta);
+        rabalux_state_update(&app->state, index);
+        rabalux_remote_view_set_state(app->remote, &app->state);
         rabalux_remote_view_set_sending(app->remote, true);
     } else {
         FURI_LOG_E(TAG, "Transmission not allowed");
@@ -136,7 +162,8 @@ static RabaluxApp* app_alloc(void) {
 
     app->remote = rabalux_remote_view_alloc();
     rabalux_remote_view_set_callback(app->remote, remote_callback, app);
-    rabalux_remote_view_set_selected(app->remote, config_load());
+    rabalux_remote_view_set_selected(app->remote, config_load(&app->state));
+    rabalux_remote_view_set_state(app->remote, &app->state);
     view_set_previous_callback(rabalux_remote_view_get_view(app->remote), back_to_menu);
     view_dispatcher_add_view(
         app->view_dispatcher, ViewRemote, rabalux_remote_view_get_view(app->remote));
@@ -165,6 +192,10 @@ static RabaluxApp* app_alloc(void) {
         "OK sends it once.\n"
         "Back opens the menu.\n"
         "\n"
+        "Numbers with ? are an\n"
+        "estimate: the lamp never\n"
+        "answers.\n"
+        "\n"
         "Jocker 76023 obeys any\n"
         "550 remote, no pairing.\n");
     view_set_previous_callback(widget_get_view(app->about), back_to_menu);
@@ -174,7 +205,7 @@ static RabaluxApp* app_alloc(void) {
 
 static void app_free(RabaluxApp* app) {
     send_stop(app);
-    config_save(rabalux_remote_view_get_selected(app->remote));
+    config_save(rabalux_remote_view_get_selected(app->remote), &app->state);
 
     view_dispatcher_remove_view(app->view_dispatcher, ViewRemote);
     view_dispatcher_remove_view(app->view_dispatcher, ViewMenu);
