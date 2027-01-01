@@ -29,7 +29,7 @@ Hold the Flipper upright, with the screen above the buttons.
 | Control | Action |
 | --- | --- |
 | Arrows | Select a button |
-| OK | Send it once; holding does nothing more |
+| OK | Send it once; holding does nothing more. Quick presses are sent one after another, about two per second |
 | Back | Open the menu; from there, close the app |
 
 The estimate is counted from the buttons sent by the app, because the lamp never answers. The mode is

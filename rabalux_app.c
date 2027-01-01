@@ -19,15 +19,25 @@
 #define CONFIG_TYPE    "Rabalux 550 Config"
 #define CONFIG_VERSION 1
 
+// How long to send and wait, see "Behavior of the lamp" in docs/protocol.md
 #define TX_MS       500 // One press, about ten complete frames
 #define TX_ON_MS    2500 // On has to wake a lamp that was not used for a while
-#define TX_PAUSE_MS 60 // Separates two quick taps
+#define TX_MIN_MS   210 // When more presses are waiting, four complete frames
+#define TX_PAUSE_MS 300 // Without it, the lamp misses the next signal
+
+#define QUEUE_SIZE 8 // Presses that wait to be sent, more are ignored
 
 typedef enum {
     ViewRemote,
     ViewMenu,
     ViewAbout,
 } RabaluxViewId;
+
+typedef enum {
+    PhaseIdle,
+    PhaseSending,
+    PhasePause,
+} SendPhase;
 
 typedef struct {
     ViewDispatcher* view_dispatcher;
@@ -39,8 +49,11 @@ typedef struct {
 
     RabaluxState state;
     RabaluxRadio radio;
-    FuriEventLoopTimer* send_timer; // Ends the sending, runs in the app thread
-    bool sending;
+    FuriEventLoopTimer* send_timer; // Runs in the app thread
+    SendPhase phase;
+    uint32_t send_start;
+    uint8_t queue[QUEUE_SIZE];
+    uint8_t queue_count;
 } RabaluxApp;
 
 // ---- Saved: the last selected button and the estimated state of the lamp ----
@@ -99,35 +112,63 @@ static void config_save(uint8_t index, const RabaluxState* state) {
 
 // ---- Remote ----
 
-static void send_stop(void* context) {
-    RabaluxApp* app = context;
-    if(!app->sending) return;
-    app->sending = false;
-    furi_event_loop_timer_stop(app->send_timer);
+static void radio_stop(RabaluxApp* app) {
     rabalux_radio_stop();
     notification_message(app->notifications, &sequence_blink_stop);
     rabalux_remote_view_set_sending(app->remote, false);
 }
 
-// The lamp does one step per press, however long it is, so every press sends for a fixed time.
-// Another press ends it early.
-static void remote_callback(void* context, uint8_t index) {
-    RabaluxApp* app = context;
-    if(app->sending) {
-        send_stop(app);
-        furi_delay_ms(TX_PAUSE_MS);
-    }
-    app->sending = rabalux_radio_start(&app->radio, rabalux_button_code(index));
-    if(app->sending) {
-        const uint32_t duration = (index == RABALUX_BUTTON_ON) ? TX_ON_MS : TX_MS;
-        furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(duration));
-        notification_message(app->notifications, &sequence_blink_start_magenta);
-        rabalux_state_update(&app->state, index);
-        rabalux_remote_view_set_state(app->remote, &app->state);
-        rabalux_remote_view_set_sending(app->remote, true);
-    } else {
+static void send_next(RabaluxApp* app) {
+    app->phase = PhaseIdle;
+    if(app->queue_count == 0) return;
+
+    const uint8_t index = app->queue[0];
+    app->queue_count--;
+    memmove(app->queue, app->queue + 1, app->queue_count);
+
+    if(!rabalux_radio_start(&app->radio, rabalux_button_code(index))) {
         FURI_LOG_E(TAG, "Transmission not allowed");
         notification_message(app->notifications, &sequence_error);
+        app->queue_count = 0;
+        return;
+    }
+    app->phase = PhaseSending;
+    app->send_start = furi_get_tick();
+    const uint32_t duration = app->queue_count             ? TX_MIN_MS :
+                              (index == RABALUX_BUTTON_ON) ? TX_ON_MS :
+                                                             TX_MS;
+    furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(duration));
+    notification_message(app->notifications, &sequence_blink_start_magenta);
+    rabalux_state_update(&app->state, index);
+    rabalux_remote_view_set_state(app->remote, &app->state);
+    rabalux_remote_view_set_sending(app->remote, true);
+}
+
+// Ends the sending, and then the pause after it
+static void send_timer_callback(void* context) {
+    RabaluxApp* app = context;
+    if(app->phase == PhaseSending) {
+        radio_stop(app);
+        app->phase = PhasePause;
+        furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(TX_PAUSE_MS));
+    } else {
+        send_next(app);
+    }
+}
+
+// The lamp does one step per press, however long it is, so every press sends for a fixed time.
+// The next press shortens it, but never below what the lamp needs.
+static void remote_callback(void* context, uint8_t index) {
+    RabaluxApp* app = context;
+    if(app->queue_count == QUEUE_SIZE) return;
+    app->queue[app->queue_count++] = index;
+
+    if(app->phase == PhaseIdle) {
+        send_next(app);
+    } else if(app->phase == PhaseSending) {
+        const uint32_t sent = furi_get_tick() - app->send_start;
+        const uint32_t needed = furi_ms_to_ticks(TX_MIN_MS);
+        furi_event_loop_timer_start(app->send_timer, sent < needed ? needed - sent : 1);
     }
 }
 
@@ -156,7 +197,7 @@ static RabaluxApp* app_alloc(void) {
     app->view_dispatcher = view_dispatcher_alloc();
     app->send_timer = furi_event_loop_timer_alloc(
         view_dispatcher_get_event_loop(app->view_dispatcher),
-        send_stop,
+        send_timer_callback,
         FuriEventLoopTimerTypeOnce,
         app);
 
@@ -204,7 +245,8 @@ static RabaluxApp* app_alloc(void) {
 }
 
 static void app_free(RabaluxApp* app) {
-    send_stop(app);
+    furi_event_loop_timer_stop(app->send_timer);
+    if(app->phase == PhaseSending) radio_stop(app);
     config_save(rabalux_remote_view_get_selected(app->remote), &app->state);
 
     view_dispatcher_remove_view(app->view_dispatcher, ViewRemote);

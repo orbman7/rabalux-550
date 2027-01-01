@@ -28,6 +28,8 @@ the screen.
   then, but not more often than every few minutes.
 - The state of the lamp is never certain: signals get lost and other remotes can change it. So send
   what the lamp should show (a color), not a change from the supposed state.
+- Only *On* turns the lamp on. After a long rest it needs about 2.5 seconds, in which the app cannot
+  receive.
 - The lamp remembers its last mode, so *On* shows an old state. Send the color after it. It also
   remembers speed and brightness, which the app cannot read.
 - Brightness (5 levels) and speed (6) only go up or down by a step, but stop at the ends.
@@ -42,17 +44,12 @@ The Flipper has one internal radio, so an app cannot receive while it sends.
 
 - The library must not take the radio by itself. The app stops receiving, the library sends, and the
   app starts receiving again.
-- Send right after a message was received and handled, and only if the color has changed. Half a
-  second every 5 minutes is about 0.2% of the time.
+- Send right after a message was received and handled, and only if the color has changed. A
+  color needs only about 0.2 seconds (4 frames) and a pause of 300 ms before the next signal, see
+  [the measurements](docs/protocol.md#behavior-of-the-lamp).
 - If that is too much: an external CC1101 module could send while the internal radio receives. It is
   not known whether both can run at the same time. It would hardly help an app that receives near
   434 MHz, because the transmitter next to it would probably drown out the signals.
-
-### Test first, with the lamp
-
-- What is the shortest signal that works reliably? About 0.4 seconds worked, maybe 0.2 is enough.
-- Does a color button alone turn on a lamp that is off, also after a long rest? Then *On*, which
-  blocks the radio for 2.5 seconds, is not needed.
 
 ### Without a library
 

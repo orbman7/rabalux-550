@@ -68,6 +68,7 @@ TE: 400
 - **The address is ignored.** The lamp also obeyed the invented addresses `1234` and `A5C7`, so
   there is no pairing, and any remote of this type in reach can control it.
 - **A long press does nothing extra.** Holding *Dim -* on the original remote dims by one step only.
+- **Only On turns the lamp on**, no other button does.
 - **On may need a long press.** A short press usually works, but sometimes not after the lamp was
   unused for a while. A longer one worked reliably, and the lamp's instructions say "Long press for
   2 seconds to activate". Perhaps the lamp listens only now and then to save its batteries.
@@ -80,7 +81,22 @@ TE: 400
   `16` to `FF`) were sent with the address `02B3`, once on a solid color and once in the rotating
   rainbow mode. None of them had a visible effect.
 - Presses of the original remote were 0.4 to 1.5 seconds long. The app sends On for 2.5 seconds and
-  the other buttons for 0.5 seconds, about ten frames.
+  the other buttons for 0.5 seconds, about ten frames, or 4 frames if the next press is waiting.
+- **A signal needs at least 2 frames and a pause after it.** Tested with 6 quick presses of *Mode +* in
+  each run, the first two rows nearby and across a room, the others only nearby:
+
+  | Frames | Pause | Runs in which all 6 arrived |
+  | --- | --- | --- |
+  | 4 | 300 ms | 9 of 9 |
+  | 2 | 300 ms | 8 of 8 |
+  | 2 | 500 ms | 2 of 2 |
+  | 1 | 500 ms | 1 of 2 |
+  | 4 | 200 ms | 1 of 2 |
+  | 4 | 100 ms | 0 of 2 |
+  | 4 | 50 ms or none | 0 of 2 |
+
+  So 4 frames (0.2 seconds) and a pause of 300 ms are a good choice. The pause
+  is presumably needed between different buttons too.
 
 ## Modes
 

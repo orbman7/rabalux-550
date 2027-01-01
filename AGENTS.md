@@ -15,6 +15,8 @@ user asks.
 - No settings. The address is always `02B3`, because the lamp ignores it.
 - One press of OK sends once, for a fixed time. On sends longer, to wake a resting lamp. Holding OK
   does nothing more, as on the original remote.
+- Quick presses wait in a short queue, because the lamp misses signals without a pause between them.
+  Do not shorten `TX_MIN_MS` or `TX_PAUSE_MS` without a test with the lamp.
 - Mode, brightness and speed are only estimated, so they always have a question mark and are hidden
   while unknown. What is sent never depends on them.
 - Small, clear and readable code that uses little memory. Prefer the simplest solution.
@@ -40,7 +42,7 @@ user asks.
   `with_view_model()`, because drawing runs in another thread.
 - `rabalux_app.c`: menu, saved selection and estimate, and how long to send.
 
-Every `send_stop()` must leave the radio asleep, also when the app closes while sending.
+The radio must be asleep after every signal, also when the app closes while sending.
 
 ## Check a change
 

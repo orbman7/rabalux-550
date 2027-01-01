@@ -7,7 +7,7 @@ App(
     sources=["*.c", "!tests"],
     fap_category="Sub-GHz",
     fap_icon="icon.png",
-    fap_version="2.2",
+    fap_version="2.3",
     fap_author="orbman7",
     fap_description="Remote for Rabalux lamps that use the 550 remote",
 )
