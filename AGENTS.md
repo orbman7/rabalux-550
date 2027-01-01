@@ -8,6 +8,8 @@ here changes, update it in the same commit.
 
 The app is a plain replacement for one remote and is considered complete. Expect only small fixes,
 and do not suggest new features, other devices or more protocol research.
+The one idea for later is a library for other apps, see [TODO.md](TODO.md). Start it only when the
+user asks.
 
 - All 21 buttons stay on one screen, in the places they have on the original remote.
 - No settings. The address is always `02B3`, because the lamp ignores it.
