@@ -3,13 +3,11 @@
 // Plain C without Flipper dependencies, so it can be tested on a computer.
 #pragma once
 
+#include "rabalux_proto.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#define RABALUX_MODES             19
-#define RABALUX_BRIGHTNESS_LEVELS 5
-#define RABALUX_SPEED_LEVELS      6
 
 // The level is somewhere from min to max. The lamp stops at both ends, so every step narrows it.
 typedef struct {

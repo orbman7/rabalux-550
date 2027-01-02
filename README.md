@@ -13,7 +13,8 @@ needs no extra hardware, pairing or setup.
 - Remembers the last selected button.
 - Shows the estimated mode, brightness or speed, for example `Dim + 3/5?`.
 
-The radio protocol is described in [docs/protocol.md](docs/protocol.md).
+The radio protocol is described in [docs/protocol.md](docs/protocol.md). Other Flipper apps can use the
+lamp as a simple display, with [the library](docs/library.md) in `lib/rabalux/`.
 
 Tested with one Jocker 76023 and Unleashed firmware. Other lamps with the 550 remote will
 probably work too; reports are welcome.
@@ -48,10 +49,12 @@ ufbt          # build into dist/
 ufbt launch   # build, install and start
 
 # test on a PC
-gcc -std=c11 -Wall -Wextra -Werror -O1 -I. -o /tmp/test_proto \
-    rabalux_proto.c tests/test_proto.c && /tmp/test_proto
-gcc -std=c11 -Wall -Wextra -Werror -O1 -I. -o /tmp/test_state \
-    rabalux_proto.c rabalux_state.c tests/test_state.c && /tmp/test_state
+gcc -std=c11 -Wall -Wextra -Werror -O1 -Ilib/rabalux -o /tmp/test_proto \
+    lib/rabalux/rabalux_proto.c tests/test_proto.c && /tmp/test_proto
+gcc -std=c11 -Wall -Wextra -Werror -O1 -I. -Ilib/rabalux -o /tmp/test_state \
+    lib/rabalux/rabalux_proto.c rabalux_state.c tests/test_state.c && /tmp/test_state
+gcc -std=c11 -Wall -Wextra -Werror -O1 -Ilib/rabalux -Itests/stubs -o /tmp/test_lamp \
+    lib/rabalux/rabalux_proto.c lib/rabalux/rabalux_lamp.c tests/test_lamp.c && /tmp/test_lamp
 ```
 
 ## License

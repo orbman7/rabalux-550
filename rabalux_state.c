@@ -1,24 +1,6 @@
 #include "rabalux_state.h"
-#include "rabalux_proto.h"
 
 #include <stdio.h>
-
-// Button indexes
-enum {
-    ButtonOn = RABALUX_BUTTON_ON,
-    ButtonMusic = 1,
-    ButtonOff = 2,
-    ButtonDimDown = 3,
-    ButtonModeUp = 4,
-    ButtonDimUp = 5,
-    ButtonSpeedUp = 6,
-    ButtonAuto = 7,
-    ButtonSpeedDown = 8,
-    ButtonPink = 9,
-    ButtonModeDown = 10,
-    ButtonPurple = 11,
-    ButtonRed = 12,
-};
 
 void rabalux_state_reset(RabaluxState* state) {
     state->brightness = (RabaluxRange){1, RABALUX_BRIGHTNESS_LEVELS};
@@ -56,42 +38,42 @@ static uint8_t mode_step(uint8_t mode, bool up) {
 
 void rabalux_state_update(RabaluxState* state, uint8_t index) {
     switch(index) {
-    case ButtonOn:
+    case RabaluxButtonOn:
         state->off = false;
         return;
-    case ButtonOff:
+    case RabaluxButtonOff:
         state->off = true;
         return;
-    case ButtonDimUp:
+    case RabaluxButtonDimUp:
         range_up(&state->brightness, RABALUX_BRIGHTNESS_LEVELS, state->off);
         return;
-    case ButtonDimDown:
+    case RabaluxButtonDimDown:
         range_down(&state->brightness, state->off);
         return;
-    case ButtonSpeedUp:
+    case RabaluxButtonSpeedUp:
         range_up(&state->speed, RABALUX_SPEED_LEVELS, state->off);
         return;
-    case ButtonSpeedDown:
+    case RabaluxButtonSpeedDown:
         range_down(&state->speed, state->off);
         return;
-    case ButtonModeUp:
-    case ButtonModeDown:
-        state->mode = mode_step(state->mode, index == ButtonModeUp);
+    case RabaluxButtonModeUp:
+    case RabaluxButtonModeDown:
+        state->mode = mode_step(state->mode, index == RabaluxButtonModeUp);
         break;
-    case ButtonMusic:
+    case RabaluxButtonMusic:
         state->mode = RABALUX_MODE_UNKNOWN;
         break;
-    case ButtonAuto:
+    case RabaluxButtonAuto:
         state->mode = RABALUX_MODE_AUTO;
         break;
-    case ButtonPink:
+    case RabaluxButtonPink:
         state->mode = 10;
         break;
-    case ButtonPurple:
+    case RabaluxButtonPurple:
         state->mode = 11;
         break;
     default: // Red to Light blue are modes 1 to 9
-        state->mode = index - ButtonRed + 1;
+        state->mode = index - RabaluxButtonRed + 1;
         break;
     }
     if(state->off) state->mode = RABALUX_MODE_UNKNOWN;
@@ -101,10 +83,10 @@ void rabalux_state_title(const RabaluxState* state, uint8_t index, char* text, s
     const char* name = rabalux_button_name(index);
     const RabaluxRange* range = NULL;
     uint8_t levels = 0;
-    if(index == ButtonDimUp || index == ButtonDimDown) {
+    if(index == RabaluxButtonDimUp || index == RabaluxButtonDimDown) {
         range = &state->brightness;
         levels = RABALUX_BRIGHTNESS_LEVELS;
-    } else if(index == ButtonSpeedUp || index == ButtonSpeedDown) {
+    } else if(index == RabaluxButtonSpeedUp || index == RabaluxButtonSpeedDown) {
         range = &state->speed;
         levels = RABALUX_SPEED_LEVELS;
     }
@@ -112,7 +94,7 @@ void rabalux_state_title(const RabaluxState* state, uint8_t index, char* text, s
     if(range && range->min == range->max) {
         snprintf(text, size, "%s %u/%u?", name, range->min, levels);
     } else if(
-        (index == ButtonModeUp || index == ButtonModeDown) && state->mode >= 1 &&
+        (index == RabaluxButtonModeUp || index == RabaluxButtonModeDown) && state->mode >= 1 &&
         state->mode <= RABALUX_MODES) {
         snprintf(text, size, "%s %u?", name, state->mode);
     } else {

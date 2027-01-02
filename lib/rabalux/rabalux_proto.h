@@ -14,7 +14,35 @@
 #define RABALUX_COLS         3
 #define RABALUX_ROWS         7
 #define RABALUX_BUTTON_COUNT (RABALUX_COLS * RABALUX_ROWS)
-#define RABALUX_BUTTON_ON    0 // Index of the On button
+
+// Indexes of the buttons, in the order of the original remote
+typedef enum {
+    RabaluxButtonOn,
+    RabaluxButtonMusic,
+    RabaluxButtonOff,
+    RabaluxButtonDimDown,
+    RabaluxButtonModeUp,
+    RabaluxButtonDimUp,
+    RabaluxButtonSpeedUp,
+    RabaluxButtonAuto,
+    RabaluxButtonSpeedDown,
+    RabaluxButtonPink,
+    RabaluxButtonModeDown,
+    RabaluxButtonPurple,
+    RabaluxButtonRed,
+    RabaluxButtonGreen,
+    RabaluxButtonDarkBlue,
+    RabaluxButtonOrange,
+    RabaluxButtonLightGreen,
+    RabaluxButtonBlue,
+    RabaluxButtonWhite,
+    RabaluxButtonYellow,
+    RabaluxButtonLightBlue,
+} RabaluxButton;
+
+#define RABALUX_MODES             19
+#define RABALUX_BRIGHTNESS_LEVELS 5
+#define RABALUX_SPEED_LEVELS      6
 
 // Full name of a button, index 0-20
 const char* rabalux_button_name(uint8_t index);

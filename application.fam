@@ -4,10 +4,11 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="rabalux_app",
     stack_size=2 * 1024,
-    sources=["*.c", "!tests"],
+    sources=["*.c", "!tests", "!lib", "!examples"],
+    fap_private_libs=[Lib(name="rabalux")],
     fap_category="Sub-GHz",
     fap_icon="icon.png",
-    fap_version="2.3",
+    fap_version="2.4",
     fap_author="orbman7",
     fap_description="Remote for Rabalux lamps that use the 550 remote",
 )

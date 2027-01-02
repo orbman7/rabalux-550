@@ -68,7 +68,8 @@ TE: 400
 - **The address is ignored.** The lamp also obeyed the invented addresses `1234` and `A5C7`, so
   there is no pairing, and any remote of this type in reach can control it.
 - **A long press does nothing extra.** Holding *Dim -* on the original remote dims by one step only.
-- **Only On turns the lamp on**, no other button does.
+- **Only On turns the lamp on**, no other button does. A lamp that is off also ignores colors: after
+  Off, Yellow and On, it showed the old look.
 - **On may need a long press.** A short press usually works, but sometimes not after the lamp was
   unused for a while. A longer one worked reliably, and the lamp's instructions say "Long press for
   2 seconds to activate". Perhaps the lamp listens only now and then to save its batteries.
@@ -95,8 +96,8 @@ TE: 400
   | 4 | 100 ms | 0 of 2 |
   | 4 | 50 ms or none | 0 of 2 |
 
-  So 4 frames (0.2 seconds) and a pause of 300 ms are a good choice. The pause
-  is presumably needed between different buttons too.
+  So 4 frames (0.2 seconds) and a pause of 300 ms are a good choice. They also worked between
+  different buttons: Green and Red, and Red and *Mode -*.
 
 ## Modes
 

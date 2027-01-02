@@ -1,3 +1,7 @@
+v2.4:
+
+- The part that controls the lamp is now a library, so other Flipper apps can use the lamp as a simple display. The remote works as before.
+
 v2.3:
 
 - Quick presses are sent one after another, so the lamp does not miss them.

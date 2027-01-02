@@ -8,15 +8,15 @@ here changes, update it in the same commit.
 
 The app is a plain replacement for one remote and is considered complete. Expect only small fixes,
 and do not suggest new features, other devices or more protocol research.
-The one idea for later is a library for other apps, see [TODO.md](TODO.md). Start it only when the
-user asks.
+The library for other apps is described in [docs/library.md](docs/library.md), and what is left to test
+in [TODO.md](TODO.md).
 
 - All 21 buttons stay on one screen, in the places they have on the original remote.
 - No settings. The address is always `02B3`, because the lamp ignores it.
 - One press of OK sends once, for a fixed time. On sends longer, to wake a resting lamp. Holding OK
   does nothing more, as on the original remote.
 - Quick presses wait in a short queue, because the lamp misses signals without a pause between them.
-  Do not shorten `TX_MIN_MS` or `TX_PAUSE_MS` without a test with the lamp.
+  Do not shorten `TX_MIN_MS` or `TX_PAUSE_MS` in `rabalux_lamp.c` without a test with the lamp.
 - Mode, brightness and speed are only estimated, so they always have a question mark and are hidden
   while unknown. What is sent never depends on them.
 - Small, clear and readable code that uses little memory. Prefer the simplest solution.
@@ -33,23 +33,31 @@ user asks.
 
 ## Code
 
-- `rabalux_proto.*`: button names, codes and pulses. It must compile on a PC; its test is in
+- `lib/rabalux/`: the library, which this app uses too. It must not need anything else from this
+  repository, because other apps copy the folder. A change of `rabalux_lamp.h` can break them.
+  It never turns the lamp on or off by itself: that is up to the app and the user.
+- `rabalux_proto.*` there: button names, codes and pulses. It must compile on a PC; its test is in
   `tests/`.
 - `rabalux_state.*`: the estimated state of the lamp. Also compiles on a PC and has a test.
-- `rabalux_radio.*`: sending. `radio_tx_callback()` runs in an interrupt: no waiting, logging or
+- `rabalux_lamp.*` there: the queue, how long to send, and what other apps call. Its test simulates
+  the clock and the radio, with `tests/stubs/`.
+- `rabalux_radio.*` there: sending. `radio_tx_callback()` runs in an interrupt: no waiting, logging or
   memory allocation there.
 - `rabalux_remote_view.*`: the screen with the buttons. Change its model only through
   `with_view_model()`, because drawing runs in another thread.
-- `rabalux_app.c`: menu, saved selection and estimate, and how long to send.
+- `rabalux_app.c`: menu, saved selection and estimate.
+- `examples/`: small apps with the library, which they reach through symbolic links. `lamp_receiver`
+  shows the design that [docs/library.md](docs/library.md) recommends, so change both together.
 
 The radio must be asleep after every signal, also when the app closes while sending.
 
 ## Check a change
 
 1. `ufbt format`, then `ufbt lint`.
-2. Both tests from the [README](README.md#build-and-test), with `-fsanitize=address,undefined` as in
+2. The three tests from the [README](README.md#build-and-test), with `-fsanitize=address,undefined` as in
    `.github/workflows/build.yml`.
-3. `ufbt` must build without warnings, with the official SDK (release channel).
+3. `ufbt` must build without warnings, with the official SDK (release channel), here and in
+   both folders in `examples/`.
 4. If a Flipper is connected, `ufbt launch`, then look at the changed screens. Ask first if another
    app is running.
 

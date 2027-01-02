@@ -1,6 +1,5 @@
 // Rabalux 550: remote for Rabalux lamps
-#include "rabalux_proto.h"
-#include "rabalux_radio.h"
+#include "rabalux_lamp.h"
 #include "rabalux_remote_view.h"
 #include "rabalux_state.h"
 
@@ -19,12 +18,6 @@
 #define CONFIG_TYPE    "Rabalux 550 Config"
 #define CONFIG_VERSION 1
 
-// How long to send and wait, see "Behavior of the lamp" in docs/protocol.md
-#define TX_MS       500 // One press, about ten complete frames
-#define TX_ON_MS    2500 // On has to wake a lamp that was not used for a while
-#define TX_MIN_MS   210 // When more presses are waiting, four complete frames
-#define TX_PAUSE_MS 300 // Without it, the lamp misses the next signal
-
 #define QUEUE_SIZE 8 // Presses that wait to be sent, more are ignored
 
 typedef enum {
@@ -32,12 +25,6 @@ typedef enum {
     ViewMenu,
     ViewAbout,
 } RabaluxViewId;
-
-typedef enum {
-    PhaseIdle,
-    PhaseSending,
-    PhasePause,
-} SendPhase;
 
 typedef struct {
     ViewDispatcher* view_dispatcher;
@@ -48,12 +35,7 @@ typedef struct {
     Widget* about;
 
     RabaluxState state;
-    RabaluxRadio radio;
-    FuriEventLoopTimer* send_timer; // Runs in the app thread
-    SendPhase phase;
-    uint32_t send_start;
-    uint8_t queue[QUEUE_SIZE];
-    uint8_t queue_count;
+    RabaluxLamp* lamp;
 } RabaluxApp;
 
 // ---- Saved: the last selected button and the estimated state of the lamp ----
@@ -112,64 +94,26 @@ static void config_save(uint8_t index, const RabaluxState* state) {
 
 // ---- Remote ----
 
-static void radio_stop(RabaluxApp* app) {
-    rabalux_radio_stop();
-    notification_message(app->notifications, &sequence_blink_stop);
-    rabalux_remote_view_set_sending(app->remote, false);
-}
-
-static void send_next(RabaluxApp* app) {
-    app->phase = PhaseIdle;
-    if(app->queue_count == 0) return;
-
-    const uint8_t index = app->queue[0];
-    app->queue_count--;
-    memmove(app->queue, app->queue + 1, app->queue_count);
-
-    if(!rabalux_radio_start(&app->radio, rabalux_button_code(index))) {
+static void lamp_callback(void* context, RabaluxLampEvent event, RabaluxButton button) {
+    RabaluxApp* app = context;
+    if(event == RabaluxLampEventSending) {
+        notification_message(app->notifications, &sequence_blink_start_magenta);
+        rabalux_state_update(&app->state, button);
+        rabalux_remote_view_set_state(app->remote, &app->state);
+        rabalux_remote_view_set_sending(app->remote, true);
+    } else if(event == RabaluxLampEventSent) {
+        notification_message(app->notifications, &sequence_blink_stop);
+        rabalux_remote_view_set_sending(app->remote, false);
+    } else if(event == RabaluxLampEventError) {
         FURI_LOG_E(TAG, "Transmission not allowed");
         notification_message(app->notifications, &sequence_error);
-        app->queue_count = 0;
-        return;
-    }
-    app->phase = PhaseSending;
-    app->send_start = furi_get_tick();
-    const uint32_t duration = app->queue_count             ? TX_MIN_MS :
-                              (index == RABALUX_BUTTON_ON) ? TX_ON_MS :
-                                                             TX_MS;
-    furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(duration));
-    notification_message(app->notifications, &sequence_blink_start_magenta);
-    rabalux_state_update(&app->state, index);
-    rabalux_remote_view_set_state(app->remote, &app->state);
-    rabalux_remote_view_set_sending(app->remote, true);
-}
-
-// Ends the sending, and then the pause after it
-static void send_timer_callback(void* context) {
-    RabaluxApp* app = context;
-    if(app->phase == PhaseSending) {
-        radio_stop(app);
-        app->phase = PhasePause;
-        furi_event_loop_timer_start(app->send_timer, furi_ms_to_ticks(TX_PAUSE_MS));
-    } else {
-        send_next(app);
     }
 }
 
-// The lamp does one step per press, however long it is, so every press sends for a fixed time.
-// The next press shortens it, but never below what the lamp needs.
+// The lamp does one step per press, however long it is, so every press sends for a fixed time
 static void remote_callback(void* context, uint8_t index) {
     RabaluxApp* app = context;
-    if(app->queue_count == QUEUE_SIZE) return;
-    app->queue[app->queue_count++] = index;
-
-    if(app->phase == PhaseIdle) {
-        send_next(app);
-    } else if(app->phase == PhaseSending) {
-        const uint32_t sent = furi_get_tick() - app->send_start;
-        const uint32_t needed = furi_ms_to_ticks(TX_MIN_MS);
-        furi_event_loop_timer_start(app->send_timer, sent < needed ? needed - sent : 1);
-    }
+    if(rabalux_lamp_waiting(app->lamp) < QUEUE_SIZE) rabalux_lamp_press(app->lamp, index);
 }
 
 // ---- Menu ----
@@ -195,11 +139,8 @@ static RabaluxApp* app_alloc(void) {
     RabaluxApp* app = malloc(sizeof(RabaluxApp));
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
     app->view_dispatcher = view_dispatcher_alloc();
-    app->send_timer = furi_event_loop_timer_alloc(
-        view_dispatcher_get_event_loop(app->view_dispatcher),
-        send_timer_callback,
-        FuriEventLoopTimerTypeOnce,
-        app);
+    app->lamp = rabalux_lamp_alloc(view_dispatcher_get_event_loop(app->view_dispatcher));
+    rabalux_lamp_set_callback(app->lamp, lamp_callback, app);
 
     app->remote = rabalux_remote_view_alloc();
     rabalux_remote_view_set_callback(app->remote, remote_callback, app);
@@ -245,8 +186,7 @@ static RabaluxApp* app_alloc(void) {
 }
 
 static void app_free(RabaluxApp* app) {
-    furi_event_loop_timer_stop(app->send_timer);
-    if(app->phase == PhaseSending) radio_stop(app);
+    rabalux_lamp_free(app->lamp); // Also stops sending
     config_save(rabalux_remote_view_get_selected(app->remote), &app->state);
 
     view_dispatcher_remove_view(app->view_dispatcher, ViewRemote);
@@ -255,7 +195,6 @@ static void app_free(RabaluxApp* app) {
     rabalux_remote_view_free(app->remote);
     submenu_free(app->menu);
     widget_free(app->about);
-    furi_event_loop_timer_free(app->send_timer);
     view_dispatcher_free(app->view_dispatcher);
     furi_record_close(RECORD_NOTIFICATION);
     free(app);

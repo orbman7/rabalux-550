@@ -1,0 +1,10 @@
+App(
+    appid="lamp_receiver",
+    name="Lamp Receiver",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="lamp_receiver_app",
+    stack_size=2 * 1024,
+    sources=["*.c", "!lib"],
+    fap_private_libs=[Lib(name="rabalux")],  # The folder lib/rabalux
+    fap_category="Sub-GHz",
+)

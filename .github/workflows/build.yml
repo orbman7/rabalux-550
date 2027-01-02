@@ -16,13 +16,20 @@ jobs:
       - name: Test the codes
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
-              -I. -o /tmp/test_proto rabalux_proto.c tests/test_proto.c
+              -Ilib/rabalux -o /tmp/test_proto lib/rabalux/rabalux_proto.c tests/test_proto.c
           /tmp/test_proto
       - name: Test the estimate
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
-              -I. -o /tmp/test_state rabalux_proto.c rabalux_state.c tests/test_state.c
+              -I. -Ilib/rabalux -o /tmp/test_state \
+              lib/rabalux/rabalux_proto.c rabalux_state.c tests/test_state.c
           /tmp/test_state
+      - name: Test the library
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O1 -fsanitize=address,undefined \
+              -Ilib/rabalux -Itests/stubs -o /tmp/test_lamp \
+              lib/rabalux/rabalux_proto.c lib/rabalux/rabalux_lamp.c tests/test_lamp.c
+          /tmp/test_lamp
 
   build:
     runs-on: ubuntu-latest
@@ -31,3 +38,11 @@ jobs:
       - uses: flipperdevices/flipperzero-ufbt-action@v0.1
         with:
           sdk-channel: release
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release
+          app-dir: examples/lamp_display
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release
+          app-dir: examples/lamp_receiver
