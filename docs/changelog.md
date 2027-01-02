@@ -1,6 +1,6 @@
 v2.4:
 
-- The part that controls the lamp is now a library, so other Flipper apps can use the lamp as a simple display. The remote works as before.
+- Added an SDK, so other Flipper apps can use the lamp as a simple display. The remote works as before.
 
 v2.3:
 
